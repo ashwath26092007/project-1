@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechBlog</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col items-center py-8">
+  <div class="w-full max-w-xl bg-white p-6 rounded-lg shadow-md">
+    <h1 class="text-3xl font-bold text-center mb-6 text-blue-600">TechBlog</h1>
+
+    <!-- Blog Post Form -->
+    <form id="postForm" class="space-y-4">
+      <input id="title" type="text" placeholder="Post Title"
+        class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+      
+      <textarea id="content" placeholder="Write your post..."
+        class="w-full border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" required></textarea>
+      
+      <!-- Image Upload -->
+      <input id="image" type="file" accept="image/*"
+        class="w-full border border-gray-300 p-2 rounded bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+      <button type="submit"
+        class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">Add Post</button>
+    </form>
+  </div>
+
+  <!-- Posts Section -->
+  <div id="posts" class="w-full max-w-xl mt-8 space-y-6"></div>
+
+  <script>
+    const form = document.getElementById('postForm');
+    const postsContainer = document.getElementById('posts');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      let title = document.getElementById('title').value;
+      let content = document.getElementById('content').value;
+      let imageFile = document.getElementById('image').files[0];
+
+      // Format title: capitalize each word
+      title = title.split(' ')
+                   .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                   .join(' ');
+
+      if (imageFile) {
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          createPost(title, content, event.target.result);
+        };
+        reader.readAsDataURL(imageFile);
+      } else {
+        createPost(title, content, null);
+      }
+
+      form.reset();
+    });
+
+    function createPost(title, content, imageSrc) {
+      const postDiv = document.createElement('div');
+      postDiv.className = "bg-white p-4 rounded shadow relative";
+
+      const postTitle = document.createElement('h2');
+      postTitle.className = "text-2xl font-semibold mb-2";
+      postTitle.textContent = title;
+
+      const postContent = document.createElement('p');
+      postContent.className = "text-gray-700 mb-3";
+      postContent.textContent = content;
+
+      // Add image if uploaded
+      let postImage;
+      if (imageSrc) {
+        postImage = document.createElement('img');
+        postImage.src = imageSrc;
+        postImage.alt = "Post Image";
+        postImage.className = "w-full rounded-lg mb-3 object-cover max-h-80";
+      }
+
+      // Buttons
+      const buttonContainer = document.createElement('div');
+      buttonContainer.className = "mt-3 flex space-x-3";
+
+      const editBtn = document.createElement('button');
+      editBtn.textContent = "Edit";
+      editBtn.className = "bg-yellow-500 text-white px-3 py-1 rounded hover:bg-yellow-600";
+      editBtn.onclick = () => editPost(postTitle, postContent);
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = "Delete";
+      deleteBtn.className = "bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700";
+      deleteBtn.onclick = () => postDiv.remove();
+
+      buttonContainer.appendChild(editBtn);
+      buttonContainer.appendChild(deleteBtn);
+
+      postDiv.appendChild(postTitle);
+      if (postImage) postDiv.appendChild(postImage);
+      postDiv.appendChild(postContent);
+      postDiv.appendChild(buttonContainer);
+
+      postsContainer.appendChild(postDiv);
+    }
+
+    function editPost(titleEl, contentEl) {
+      const newTitle = prompt("Edit title:", titleEl.textContent);
+      const newContent = prompt("Edit content:", contentEl.textContent);
+
+      if (newTitle && newTitle.trim() !== "") {
+        titleEl.textContent = newTitle.split(' ')
+          .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+          .join(' ');
+      }
+      if (newContent && newContent.trim() !== "") {
+        contentEl.textContent = newContent;
+      }
+    }
+  </script>
+</body>
+</html>
